@@ -1,0 +1,8 @@
+POST http://localhost:8080/api/purchase-requests
+Content-Type: application/json
+
+{
+  "requesterName": "Edson Rodrigues",
+  "description": "Compra de equipamentos de informática",
+  "amount": 1500.00
+}
