@@ -69,4 +69,48 @@ class PurchaseRequestControllerIntegrationTest {
     void shouldCountPurchaseRequest() throws Exception {
         assertEquals(2, repository.count());
     }
+
+    @Test
+    void shouldReturnBadRequestWhenRequesterNameIsBlank() throws Exception {
+        mockMvc.perform(post("/api/purchase-requests")
+                        .content("{\"requesterName\": \"\",\"amount\": \"3500.00\",\"description\":\"Compra de Celular\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.errors.requesterName").value("O campo de requesterName não pode estar em branco."))
+                .andExpect(jsonPath("$.message").value("Dados enviados são inválidos."));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenAmountIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/purchase-requests")
+                        .content("{\"requesterName\": \"Edson Rodrigues\",\"amount\": \"\",\"description\":\"Compra de Celular\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.errors.amount").value("O campo de amount não pode estar vazio."))
+                .andExpect(jsonPath("$.message").value("Dados enviados são inválidos."));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenDescriptionIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/purchase-requests")
+                        .content("{\"requesterName\": \"Edson Rodrigues\",\"amount\": \"3500.00\",\"description\":\"\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.errors.description").value("O campo de description não pode estar em branco."))
+                .andExpect(jsonPath("$.message").value("Dados enviados são inválidos."));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenAmountValueIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/purchase-requests")
+                        .content("{\"requesterName\": \"Edson Rodrigues\",\"amount\": \"0.00\",\"description\":\"Compra de Celular\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType("application/json"))
+                .andExpect(jsonPath("$.errors.amount").value("Valor informado, mas menor que o mínimo permitido."))
+                .andExpect(jsonPath("$.message").value("Dados enviados são inválidos."));
+    }
 }

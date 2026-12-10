@@ -1,6 +1,7 @@
 package br.com.edson.purchaseflowapi.exception;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 public class ApiErrorResponse {
     private LocalDateTime timestamp;
@@ -8,6 +9,17 @@ public class ApiErrorResponse {
     private String error;
     private String message;
     private String path;
+    private Map<String, String> errors;
+
+    public
+    Map<String, String> getErrors() {
+        return errors;
+    }
+
+    public
+    void setErrors(Map<String, String> errors) {
+        this.errors = errors;
+    }
 
     public ApiErrorResponse(LocalDateTime timestamp, int status, String error, String message, String path) {
         this.timestamp = timestamp;
