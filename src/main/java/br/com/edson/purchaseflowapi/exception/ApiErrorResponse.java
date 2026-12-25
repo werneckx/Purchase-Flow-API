@@ -1,6 +1,7 @@
 package br.com.edson.purchaseflowapi.exception;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ApiErrorResponse {
@@ -9,16 +10,10 @@ public class ApiErrorResponse {
     private String error;
     private String message;
     private String path;
-    private Map<String, String> errors;
+    private Map<String, String> errors = new HashMap<>();
 
-    public
-    Map<String, String> getErrors() {
-        return errors;
-    }
-
-    public
-    void setErrors(Map<String, String> errors) {
-        this.errors = errors;
+    public void setErrors(Map<String, String> errors) {
+        this.errors = errors != null ? errors : new HashMap<>();
     }
 
     public ApiErrorResponse(LocalDateTime timestamp, int status, String error, String message, String path) {
@@ -45,12 +40,8 @@ public class ApiErrorResponse {
         this.status = status;
     }
 
-    public String getError() {
-        return error;
-    }
-
-    public void setError(String error) {
-        this.error = error;
+    public Map<String, String> getErrors() {
+        return errors;
     }
 
     public String getMessage() {
