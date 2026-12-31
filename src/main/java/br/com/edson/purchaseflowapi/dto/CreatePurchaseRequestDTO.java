@@ -8,14 +8,14 @@ import java.math.BigDecimal;
 
 public class CreatePurchaseRequestDTO {
 
-    @NotBlank
+    @NotBlank(message = "O campo de requesterName não pode estar em branco.")
     private String requesterName;
 
-    @NotBlank
+    @NotBlank(message = "O campo de description não pode estar em branco.")
     private String description;
 
-    @NotNull
-    @DecimalMin("0.01")
+    @NotNull(message = "O campo de amount não pode estar vazio.")
+    @DecimalMin(value = "0.01",message = "Valor informado, mas menor que o mínimo permitido.")
     private BigDecimal amount;
 
     public String getRequesterName() {
