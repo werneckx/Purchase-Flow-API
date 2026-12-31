@@ -17,11 +17,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
 @SpringBootTest
 @AutoConfigureMockMvc
-public
-class PurchaseRequestControllerIntegrationTest {
+public class PurchaseRequestControllerIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
@@ -62,7 +60,26 @@ class PurchaseRequestControllerIntegrationTest {
                 .andExpect(content().contentType("application/json"))
                 .andExpect(jsonPath("$.requesterName").value("Edson Rodrigues"))
                 .andExpect(jsonPath("$.amount").value(3500.00))
-                .andExpect(jsonPath("$.description").value("Compra de Celular"));
+                .andExpect(jsonPath("$.description").value("Compra de Celular"))
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void shouldPersistApprovedStatusAfterApprovalChainExecution() throws Exception {
+        mockMvc.perform(post("/api/purchase-requests")
+                        .content("{\"requesterName\": \"Edson Rodrigues\",\"amount\": \"60000.00\",\"description\":\"Compra de Servidores\"}")
+                        .contentType("application/json"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        PurchaseRequest saved = repository.findAll().stream()
+                .filter(req -> "Compra de Servidores".equals(req.getDescription()))
+                .findFirst()
+                .orElseThrow();
+
+        mockMvc.perform(get("/api/purchase-requests/{id}", saved.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"));
     }
 
     @Test
